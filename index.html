@@ -21,34 +21,43 @@
   header {
     text-align: center;
     margin-bottom: 10px;
+    width: 100%;
+    max-width: 580px;
   }
 
   header h1 {
     font-family: 'Anton', 'Arial Black', sans-serif;
-    font-size: clamp(2.4rem, 10vw, 4rem);
+    font-size: clamp(2.4rem, 14vw, 5rem);
     color: #2b2b2b;
     text-transform: uppercase;
     letter-spacing: 3px;
     line-height: 1;
+    width: 100%;
   }
 
   header h2 {
     font-family: 'Anton', 'Arial Black', sans-serif;
-    font-size: clamp(1.3rem, 5.5vw, 2.2rem);
+    font-size: clamp(1.3rem, 7.5vw, 3rem);
     color: #cc1f1f;
     text-transform: uppercase;
     letter-spacing: 4px;
     margin-top: 2px;
+    width: 100%;
   }
 
   /* Namens-Bereich */
   #name-bar {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
     margin-bottom: 14px;
-    flex-wrap: wrap;
-    justify-content: center;
+  }
+
+  #name-info {
+    display: flex;
+    gap: 10px;
+    align-items: center;
   }
 
   #name-display {
@@ -64,11 +73,11 @@
   }
 
   #change-name-btn {
-    background: none;
-    border: 1.5px solid #c8c8c8;
+    background: #f0f0f0;
+    border: none;
     border-radius: 20px;
-    padding: 4px 12px;
-    font-size: 0.8rem;
+    padding: 3px 10px;
+    font-size: 0.72rem;
     color: #888;
     cursor: pointer;
     font-family: 'Open Sans', Arial, sans-serif;
@@ -180,23 +189,132 @@
 
   #shuffle-btn {
     margin-top: 16px;
-    width: 52px;
-    height: 52px;
-    background: #cc1f1f;
-    color: white;
+    background: #f0f0f0;
+    color: #cc1f1f;
     border: none;
-    border-radius: 50%;
+    border-radius: 20px;
     font-family: 'Open Sans', Arial, sans-serif;
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     font-weight: 700;
     cursor: pointer;
-    text-transform: uppercase;
+    padding: 6px 16px;
     letter-spacing: 0.5px;
-    box-shadow: 0 2px 6px rgba(204,31,31,0.3);
-    line-height: 1.2;
   }
 
   #shuffle-btn:active { opacity: 0.8; }
+
+  #ideas-btn {
+    margin-top: 8px;
+    background: #fef9c3;
+    color: #92610a;
+    border: none;
+    border-radius: 20px;
+    font-family: 'Open Sans', Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 6px 16px;
+    letter-spacing: 0.5px;
+  }
+
+  #ideas-section {
+    width: 100%;
+    max-width: 580px;
+    margin-top: 120px;
+    border-top: 2px solid #f0f0f0;
+    padding-top: 16px;
+  }
+
+  #ideas-section h3 {
+    font-family: 'Anton', sans-serif;
+    font-size: 1.2rem;
+    color: #92610a;
+    background: #fef9c3;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    text-align: center;
+    padding: 6px 0;
+    border-radius: 8px;
+  }
+
+  #ideas-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #aaa;
+    margin-bottom: 12px;
+  }
+
+  #ideas-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  #idea-input {
+    flex: 1;
+    padding: 9px 12px;
+    border: 1.5px solid #c8c8c8;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-family: 'Open Sans', Arial, sans-serif;
+    color: #2b2b2b;
+    outline: none;
+  }
+
+  #idea-input:focus { border-color: #2b2b2b; }
+
+  #idea-add-btn {
+    padding: 9px 16px;
+    background: #fef9c3;
+    color: #92610a;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: 'Open Sans', Arial, sans-serif;
+  }
+
+  #ideas-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #ideas-list li {
+    background: #fff;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    color: #2b2b2b;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #ideas-list li button {
+    background: #fef9c3;
+    border: none;
+    color: #92610a;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 3px 8px;
+    border-radius: 6px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  #empty-msg {
+    color: #ccc;
+    font-size: 0.85rem;
+    text-align: center;
+    margin-top: 8px;
+  }
 
   /* Bingo Overlay */
   #bingo-overlay {
@@ -272,13 +390,27 @@
 </header>
 
 <div id="name-bar">
-  <span id="name-display"></span>
-  <span id="score-display"></span>
+  <div id="name-info">
+    <span id="name-display"></span>
+    <span id="score-display"></span>
+  </div>
   <button id="change-name-btn" onclick="showNameOverlay()">Name ändern</button>
 </div>
 
 <div id="board"></div>
-<button id="shuffle-btn" onclick="init()">Neu</button>
+<button id="shuffle-btn" onclick="init()">Neu mischen</button>
+<button id="ideas-btn" onclick="document.getElementById('ideas-section').scrollIntoView({behavior:'smooth'})">💡 Meine Ideen</button>
+
+<section id="ideas-section">
+  <h3>Meine Ideen</h3>
+  <p id="ideas-hint">Mach einen Screenshot und schick ihn weiter 📸</p>
+  <div id="ideas-form">
+    <input id="idea-input" type="text" placeholder="Neue Kästchen-Idee..." maxlength="100" />
+    <button id="idea-add-btn" onclick="addIdea()">+ Hinzufügen</button>
+  </div>
+  <ul id="ideas-list"></ul>
+  <p id="empty-msg">Noch keine Ideen eingetragen.</p>
+</section>
 
 <div id="bingo-overlay">
   <div id="bingo-box">
@@ -323,6 +455,15 @@ const ALL_PHRASES = [
   '"Was bringen mir eigentlich die Punkte?"',
   'Bücher werden über zeercle zurück gegeben.',
   '"Können Sie den 50er schon wechseln?"'
+];
+
+// Felder mit reduziertem Zeilenabstand
+const REDUCED_LINE_HEIGHT = [
+  '"Was? 50 Cent?"',
+  '"Ich seh\'s schon!"',
+  '"Mit Karte bitte."',
+  'Ein Fitzek-Buch wird gekauft.',
+  'Kasse "hängt sich auf".'
 ];
 
 const JOKER = '"Mit Karte bitte."';
@@ -431,7 +572,10 @@ function init() {
       const wordCount = cell.textContent.trim().split(/\s+/).length;
       const lines = Math.round(cell.scrollHeight / (size * 1.2));
       const ratio = cell.clientHeight / (size * 1.2);
-      if (wordCount <= 4) {
+      const isReduced = REDUCED_LINE_HEIGHT.some(p => cell.textContent.includes(p.replace(/"/g, '')));
+      if (isReduced) {
+        cell.style.lineHeight = '1.3';
+      } else if (wordCount <= 4) {
         cell.style.lineHeight = '1.9';
       } else if (lines <= 2) {
         cell.style.lineHeight = Math.min(1.6, ratio / lines).toFixed(2);
@@ -441,6 +585,45 @@ function init() {
     });
   });
 }
+
+// Ideen
+function loadIdeas() {
+  return JSON.parse(localStorage.getItem('bingoIdeas') || '[]');
+}
+function saveIdeas(ideas) {
+  localStorage.setItem('bingoIdeas', JSON.stringify(ideas));
+}
+function renderIdeas() {
+  const list = document.getElementById('ideas-list');
+  const ideas = loadIdeas();
+  list.innerHTML = '';
+  document.getElementById('empty-msg').style.display = ideas.length ? 'none' : 'block';
+  ideas.forEach((idea, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${idea}</span><button onclick="deleteIdea(${i})">✕ löschen</button>`;
+    list.appendChild(li);
+  });
+}
+function addIdea() {
+  const input = document.getElementById('idea-input');
+  const val = input.value.trim();
+  if (!val) return;
+  const ideas = loadIdeas();
+  ideas.push(val);
+  saveIdeas(ideas);
+  input.value = '';
+  renderIdeas();
+}
+function deleteIdea(index) {
+  const ideas = loadIdeas();
+  ideas.splice(index, 1);
+  saveIdeas(ideas);
+  renderIdeas();
+}
+document.getElementById('idea-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addIdea();
+});
+renderIdeas();
 
 // Name-Eingabe mit Enter bestätigen
 document.getElementById('name-input').addEventListener('keydown', e => {
