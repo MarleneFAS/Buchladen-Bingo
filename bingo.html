@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buchladen Kassen-Bingo</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Open+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Open Sans', Arial, sans-serif;
+    background: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 12px 24px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  header h1 {
+    font-family: 'Anton', 'Arial Black', sans-serif;
+    font-size: clamp(2.4rem, 10vw, 4rem);
+    color: #2b2b2b;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    line-height: 1;
+  }
+
+  header h2 {
+    font-family: 'Anton', 'Arial Black', sans-serif;
+    font-size: clamp(1.3rem, 5.5vw, 2.2rem);
+    color: #cc1f1f;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    margin-top: 2px;
+  }
+
+  /* Namens-Bereich */
+  #name-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  #name-display {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #2b2b2b;
+  }
+
+  #score-display {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #cc1f1f;
+  }
+
+  #change-name-btn {
+    background: none;
+    border: 1.5px solid #c8c8c8;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+    color: #888;
+    cursor: pointer;
+    font-family: 'Open Sans', Arial, sans-serif;
+  }
+
+  /* Name-Eingabe Overlay */
+  #name-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #name-overlay.show { display: flex; }
+
+  #name-box {
+    background: #fff;
+    border: 4px solid #2b2b2b;
+    border-radius: 18px;
+    padding: 36px 40px;
+    text-align: center;
+    width: 90%;
+    max-width: 340px;
+    animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  #name-box h3 {
+    font-family: 'Anton', sans-serif;
+    font-size: 1.6rem;
+    color: #2b2b2b;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+
+  #name-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid #c8c8c8;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: 'Open Sans', Arial, sans-serif;
+    color: #2b2b2b;
+    outline: none;
+    text-align: center;
+  }
+
+  #name-input:focus { border-color: #2b2b2b; }
+
+  #name-confirm-btn {
+    margin-top: 14px;
+    padding: 11px 28px;
+    background: #cc1f1f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    width: 100%;
+  }
+
+  #board {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    width: 100%;
+    max-width: 580px;
+  }
+
+  .cell {
+    background: #fff;
+    border: 1.5px solid #c8c8c8;
+    border-radius: 6px;
+    padding: 10px 8px;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #2b2b2b;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+    line-height: 1.25;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  .cell:active { opacity: 0.75; }
+
+  .cell.marked::after {
+    content: '';
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+    border: 5px solid rgba(204, 31, 31, 0.75);
+    background: rgba(204, 31, 31, 0.18);
+    box-shadow: inset 0 0 8px rgba(204,31,31,0.3);
+    pointer-events: none;
+  }
+
+  #shuffle-btn {
+    margin-top: 16px;
+    width: 52px;
+    height: 52px;
+    background: #cc1f1f;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-family: 'Open Sans', Arial, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 6px rgba(204,31,31,0.3);
+    line-height: 1.2;
+  }
+
+  #shuffle-btn:active { opacity: 0.8; }
+
+  /* Bingo Overlay */
+  #bingo-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #bingo-overlay.show { display: flex; }
+
+  #bingo-box {
+    background: #fff;
+    border: 5px solid #cc1f1f;
+    border-radius: 18px;
+    padding: 44px 52px;
+    text-align: center;
+    animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+  }
+
+  #bingo-box h2 {
+    font-family: 'Anton', 'Arial Black', sans-serif;
+    font-size: clamp(3.5rem, 16vw, 5.5rem);
+    color: #cc1f1f;
+    text-transform: uppercase;
+    letter-spacing: 6px;
+    line-height: 1;
+  }
+
+  #bingo-winner-name {
+    color: #2b2b2b;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+
+  #bingo-box p {
+    color: #2b2b2b;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+
+  #close-btn {
+    margin-top: 22px;
+    padding: 11px 28px;
+    background: #2b2b2b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  @keyframes pop {
+    from { transform: scale(0.4); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Buchladen</h1>
+  <h2>Kassen-Bingo</h2>
+</header>
+
+<div id="name-bar">
+  <span id="name-display"></span>
+  <span id="score-display"></span>
+  <button id="change-name-btn" onclick="showNameOverlay()">Name ändern</button>
+</div>
+
+<div id="board"></div>
+<button id="shuffle-btn" onclick="init()">Neu</button>
+
+<div id="bingo-overlay">
+  <div id="bingo-box">
+    <h2>BINGO!</h2>
+    <div id="bingo-winner-name"></div>
+    <p>Du hast krass abkassiert! 🎉</p>
+    <button id="close-btn" onclick="closeOverlay(); init();">Nochmal spielen</button>
+  </div>
+</div>
+
+<div id="name-overlay">
+  <div id="name-box">
+    <h3>Dein Name</h3>
+    <input id="name-input" type="text" placeholder="Nickname eingeben..." maxlength="20" />
+    <button id="name-confirm-btn" onclick="confirmName()">Los geht's</button>
+  </div>
+</div>
+
+<script>
+const ALL_PHRASES = [
+  '"Ach, jetzt hab ich meine Kunden\u00adkarte garnicht dabei..."',
+  'Etwas neben den Mülleimer geworfen.',
+  '"Ich seh\'s schon!"',
+  '"Ist das Ihr Weihnachts\u00adpapier?"',
+  '"Kann ich hier auch ein Buch bestellen oder muss ich dafür rauf?"',
+  '"Was? 50 Cent?"',
+  '"Können Sie den 100er schon wechseln?"',
+  'Bei Postkarte natürlich erst mal den falschen Strichcode gescannt.',
+  '"Ja, vielleicht. Nur zum Schutz, weil ich noch LM einkaufe."',
+  'Barcode lässt sich nicht scannen.',
+  '"Können Sie mir das als Geschenk einpacken?"',
+  '"Ich will das umtauschen, hab aber keinen Kassenzettel mehr."',
+  '"Ich dachte, Sie haben bis 20 Uhr auf."',
+  'Kasse "hängt sich auf".',
+  '"Haben Sie die xy-Edition von Legami?"',
+  '"Direkt vor Ihnen! Da! Da!"',
+  'Ein Fitzek-Buch wird gekauft.',
+  '"Können Sie mir auch den Online-Preis dafür geben?"',
+  '"Was kostet das denn, da steht kein Preis..."',
+  'Jemand zahlt auf den Cent genau passend.',
+  'Kassenrolle ist leer.',
+  '"Was bringen mir eigentlich die Punkte?"',
+  'Bücher werden über zeercle zurück gegeben.',
+  '"Können Sie den 50er schon wechseln?"'
+];
+
+const JOKER = '"Mit Karte bitte."';
+
+let bingoShown = false;
+let currentName = '';
+
+// Scores aus localStorage laden
+function getScores() {
+  return JSON.parse(localStorage.getItem('bingoScores') || '{}');
+}
+
+function saveScore(name) {
+  const scores = getScores();
+  scores[name] = (scores[name] || 0) + 1;
+  localStorage.setItem('bingoScores', JSON.stringify(scores));
+  return scores[name];
+}
+
+function updateNameBar() {
+  const scores = getScores();
+  const wins = scores[currentName] || 0;
+  document.getElementById('name-display').textContent = currentName ? `👤 ${currentName}` : '';
+  document.getElementById('score-display').textContent = currentName ? `🏆 ${wins} Bingo${wins !== 1 ? 's' : ''}` : '';
+}
+
+function showNameOverlay() {
+  document.getElementById('name-input').value = currentName;
+  document.getElementById('name-overlay').classList.add('show');
+  setTimeout(() => document.getElementById('name-input').focus(), 100);
+}
+
+function confirmName() {
+  const val = document.getElementById('name-input').value.trim();
+  if (!val) return;
+  currentName = val;
+  document.getElementById('name-overlay').classList.remove('show');
+  updateNameBar();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function checkBingo(cells) {
+  const marked = Array.from(cells).map(c => c.classList.contains('marked'));
+  const size = 5;
+  for (let r = 0; r < size; r++) {
+    if ([0,1,2,3,4].every(c => marked[r*size+c])) return true;
+  }
+  for (let c = 0; c < size; c++) {
+    if ([0,1,2,3,4].every(r => marked[r*size+c])) return true;
+  }
+  if ([0,6,12,18,24].every(i => marked[i])) return true;
+  if ([4,8,12,16,20].every(i => marked[i])) return true;
+  return false;
+}
+
+function closeOverlay() {
+  document.getElementById('bingo-overlay').classList.remove('show');
+}
+
+function init() {
+  bingoShown = false;
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  const phrases = shuffle(ALL_PHRASES);
+  phrases.splice(12, 0, JOKER);
+
+  phrases.forEach((text, index) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    if (index === 12) cell.classList.add('joker');
+    cell.textContent = text;
+    cell.addEventListener('click', () => {
+      cell.classList.toggle('marked');
+      if (!bingoShown && checkBingo(board.querySelectorAll('.cell'))) {
+        bingoShown = true;
+        // Score speichern
+        if (currentName) {
+          const wins = saveScore(currentName);
+          document.getElementById('bingo-winner-name').textContent = `${currentName} – Sieg Nr. ${wins}`;
+          updateNameBar();
+        } else {
+          document.getElementById('bingo-winner-name').textContent = '';
+        }
+        document.getElementById('bingo-overlay').classList.add('show');
+      }
+    });
+    board.appendChild(cell);
+  });
+
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.cell').forEach(cell => {
+      let size = 15;
+      cell.style.fontSize = size + 'px';
+      while (size > 7 && (cell.scrollHeight > cell.clientHeight || cell.scrollWidth > cell.clientWidth)) {
+        size -= 0.5;
+        cell.style.fontSize = size + 'px';
+      }
+      const wordCount = cell.textContent.trim().split(/\s+/).length;
+      const lines = Math.round(cell.scrollHeight / (size * 1.2));
+      const ratio = cell.clientHeight / (size * 1.2);
+      if (wordCount <= 4) {
+        cell.style.lineHeight = '1.9';
+      } else if (lines <= 2) {
+        cell.style.lineHeight = Math.min(1.6, ratio / lines).toFixed(2);
+      } else {
+        cell.style.lineHeight = '1.25';
+      }
+    });
+  });
+}
+
+// Name-Eingabe mit Enter bestätigen
+document.getElementById('name-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') confirmName();
+});
+
+// Beim Start: Name abfragen falls noch keiner gesetzt
+showNameOverlay();
+init();
+</script>
+</body>
+</html>
